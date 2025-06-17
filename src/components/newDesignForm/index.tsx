@@ -74,7 +74,7 @@ export function NewDesignForm(props: NewDesignFormProps) {
                   <Input placeholder="Enter design name" {...field} />
                 </FormControl>
                 <FormDescription>
-                  Enter a name for your new design to roast.
+                  Enter a name for your new design.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -82,7 +82,7 @@ export function NewDesignForm(props: NewDesignFormProps) {
           />
           <FileUploaderField form={form} />
           <Button type="submit">
-            {form.formState.isSubmitting ? 'Roasting 🔥🔥🔥' : 'Roast 🔥'}
+            {form.formState.isSubmitting ? 'Improving 🔥🔥🔥' : 'Proceed 🔥'}
           </Button>
         </form>
       </Form>

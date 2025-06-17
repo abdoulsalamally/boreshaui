@@ -13,7 +13,7 @@ import { redirect } from 'next/navigation';
 import paymentService from '@/services/paymentService';
 import { useRouter } from 'next/navigation';
 import { Subscription } from '@prisma/client';
-import { useUser } from '@/lib/queryHooks/user/queries';
+// import { useUser } from '@/lib/queryHooks/user/queries';
 
 export interface PricingTierFrequency {
   id: string;
@@ -111,8 +111,8 @@ export function Pricing(props: PricingProps) {
 
   const router = useRouter();
 
-  const { data: userData } = useUser();
-  const isSubscriptionActive = userData?.user?.subscription?.isActive ?? false;
+  // const { data: userData } = useUser();
+  // const isSubscriptionActive = userData?.user?.subscription?.isActive ?? false;
 
   if (mode === 'standalone' && session.status === 'unauthenticated')
     return redirect('/login');

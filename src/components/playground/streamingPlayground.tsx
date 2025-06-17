@@ -25,6 +25,7 @@ const StreamingContent = memo(function StreamingContent({
   isLoading,
   parsedWhatIsWrong,
   parsedImprovements,
+  // @ts-ignore - Unused parameter
   isUpdateMode,
 }: {
   streamableRoastedDesign:
@@ -45,11 +46,11 @@ const StreamingContent = memo(function StreamingContent({
   return (
     <>
       <DesignPreview
-        HTML={streamableRoastedDesign?.improvedHtml}
-        react={streamableRoastedDesign?.improvedReact}
-        designId={streamableRoastedDesign?.id}
-        originalImageUrl={streamableRoastedDesign?.originalImageUrl}
-        isUpdateMode={isUpdateMode}
+        HTML={streamableRoastedDesign?.improvedHtml ?? undefined}
+        react={streamableRoastedDesign?.improvedReact ?? undefined}
+        designId={streamableRoastedDesign?.id ?? undefined}
+        originalImageUrl={streamableRoastedDesign?.originalImageUrl ?? undefined}
+        // isUpdateMode={isUpdateMode}
       />
       <div className="space-y-6">
         <DesignImprovementsPreviewStreaming

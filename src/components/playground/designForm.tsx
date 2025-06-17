@@ -48,7 +48,7 @@ export function DesignForm({
             className="flex items-center gap-1"
             onClick={onRoastAgain}
           >
-            Roast Again <RxReload />
+            Improve Again <RxReload />
           </Button>
           <Button
             variant="secondary"
@@ -72,7 +72,7 @@ export function DesignForm({
             className="text-muted-foreground text-xs transition-colors duration-150 hover:text-primary flex items-center gap-2 mt-0"
           >
             <IoBookOutline className="size-3" />
-            <span>View Roasting Guidelines</span>
+            <span>View BoreshaUI Guidelines</span>
           </Link>
         )}
       </div>

@@ -70,12 +70,13 @@ export function PreviewFlow(props: PreviewFlowProps) {
     //Timeout is needed to allow html to paint before getting coordinates
     if (renderingStatus === 'success') {
       setTimeout(() => {
+        const highlights = roastedDesign.uiHighlights ?? '[]';
         const elements = getHighlightedPreviewElements(
-          JSON.parse(roastedDesign.uiHighlights).improvements,
+          JSON.parse(highlights).improvements,
         );
         const newCoordinates = getCoordinatesFromElements(elements);
         setArrowsCoordinates(newCoordinates);
-      }, 400);
+      });
     }
   }, [roastedDesign.uiHighlights, isPreviewFullScreenMode, renderingStatus]);
 

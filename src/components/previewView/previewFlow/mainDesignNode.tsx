@@ -12,16 +12,16 @@ export function MainDesignNode({
 }) {
   const extractedJsx = extractJsx(
     data.roastedDesign.internalImprovedReact ??
-      data.roastedDesign.improvedReact,
+      data.roastedDesign.improvedReact ??
+      '',
   );
 
   if (!extractedJsx) {
     return (
       <div
-        id="html-container"
         className="relative"
         dangerouslySetInnerHTML={{
-          __html: DOMPurify.sanitize(data.roastedDesign.internalImprovedHtml),
+          __html: DOMPurify.sanitize(data.roastedDesign.internalImprovedHtml ?? ''),
         }}
       />
     );
