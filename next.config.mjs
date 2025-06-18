@@ -13,6 +13,8 @@ const withMDX = createMDX({
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   compress: true,
+  reactStrictMode: true,
+  output: 'standalone', // if you need SSR
   images: {
     remotePatterns: [
       {
