@@ -16,7 +16,7 @@ const nextConfig = {
   images: {
     remotePatterns: [
       {
-        hostname: '**.roastui.design',
+        hostname: '**.boreshaui.vercel.app',
         protocol: 'https',
         pathname: '/**',
       },
