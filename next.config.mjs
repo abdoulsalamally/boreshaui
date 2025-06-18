@@ -13,17 +13,37 @@ const withMDX = createMDX({
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   compress: true,
-  headers: async () => [
-    {
-      source: '/preview/:path*',
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'no-store',
-        },
-      ],
-    },
-  ],
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'self'; default-src 'self' 'unsafe-inline' 'unsafe-eval';"
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'SAMEORIGIN'
+          }
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/preview/:path*',
+        destination: '/api/preview/:path*',
+        has: [
+          {
+            type: 'header',
+            key: 'x-preview',
+          },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
