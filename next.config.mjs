@@ -11,10 +11,11 @@ const withMDX = createMDX({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    optimizeCss: false, // ✅ Prevents Vercel from removing unused CSS
+  },
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   compress: true,
-  reactStrictMode: true,
-  output: 'standalone', // if you need SSR
   images: {
     remotePatterns: [
       {
