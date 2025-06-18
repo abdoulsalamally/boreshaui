@@ -2,8 +2,8 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
 import { PreviewView } from '@/components/previewView';
-// export const dynamic = 'force-dynamic';
-// export const fetchCache = 'force-no-store';
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 export default async function IFramePreviewPage(props: {
   params: { designId: string };
