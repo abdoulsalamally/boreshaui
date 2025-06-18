@@ -11,62 +11,12 @@ const withMDX = createMDX({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    appDir: true,
-  },
-  webpack(config) {
-    config.experiments = {
-      ...config.experiments,
-      topLevelAwait: true,
-    }
-    return config
-  },
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   compress: true,
-  async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          {
-            key: 'Content-Security-Policy',
-            value: "default-src 'self'; frame-ancestors 'self'; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com;"
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'SAMEORIGIN'
-          }
-        ],
-      },
-      {
-        source: '/preview/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'no-store, max-age=0'
-          }
-        ],
-      }
-    ]
-  },
-  async rewrites() {
-    return [
-      {
-        source: '/preview/:path*',
-        destination: '/api/preview/:path*',
-        has: [
-          {
-            type: 'header',
-            key: 'x-preview',
-          },
-        ],
-      },
-    ];
-  },
   images: {
     remotePatterns: [
       {
-        hostname: '**.boreshaui.vercel.app',
+        hostname: '**.roastui.design',
         protocol: 'https',
         pathname: '/**',
       },
