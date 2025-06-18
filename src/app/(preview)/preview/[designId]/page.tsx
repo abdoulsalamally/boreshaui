@@ -36,6 +36,7 @@ import { notFound } from 'next/navigation';
 import { PreviewView } from '@/components/previewView';
 import '@/app/globals.css'; // ✅ Explicitly import your global CSS
 // Add more CSS imports if needed, e.g. Tailwind base, custom themes
+import Head from 'next/head';
 
 export default async function IFramePreviewPage(props: {
   params: { designId: string };
@@ -51,5 +52,12 @@ export default async function IFramePreviewPage(props: {
 
   if (!roastedDesign) return notFound();
 
-  return <PreviewView roastedDesign={roastedDesign} />;
+  return (
+    <>
+      <Head>
+        <link rel="stylesheet" href="/_next/static/css/app/globals.css" />
+      </Head>
+      <PreviewView roastedDesign={roastedDesign} />
+    </>
+  );
 }
