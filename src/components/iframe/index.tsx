@@ -11,6 +11,10 @@ type IFrameProps = React.ComponentPropsWithRef<'iframe'> & {
   fallback?: JSX.Element;
 };
 
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+
+
 export function IFrame(props: IFrameProps) {
   const { fallback, ...rest } = props;
 
@@ -86,7 +90,7 @@ function IFrameImplementation(props: React.ComponentPropsWithRef<'iframe'>) {
     };
   }, [onLoad, onError, src]);
 
-  return <iframe {...props} ref={iframeRef} title={title} />;
+  return <iframe {...props} sandbox="allow-scripts" ref={iframeRef} title={title} />;
 }
 
 export default IFrame;
