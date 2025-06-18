@@ -11,9 +11,6 @@ const withMDX = createMDX({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    optimizeCss: false, // ✅ Prevents Vercel from removing unused CSS
-  },
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   compress: true,
   images: {
