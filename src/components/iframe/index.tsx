@@ -11,8 +11,6 @@ type IFrameProps = React.ComponentPropsWithRef<'iframe'> & {
   fallback?: JSX.Element;
 };
 
-export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
 
 
 export function IFrame(props: IFrameProps) {
@@ -90,18 +88,7 @@ function IFrameImplementation(props: React.ComponentPropsWithRef<'iframe'>) {
     };
   }, [onLoad, onError, src]);
 
-  return (
-    <div className="w-full h-full">
-      <iframe
-        {...props}
-        ref={iframeRef}
-        title={title}
-        sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals"
-        className="w-full h-full border-0"
-        allow="accelerometer; camera; encrypted-media; geolocation; gyroscope; microphone; midi"
-      />
-    </div>
-  );
+  return <iframe {...props} ref={iframeRef} title={title} />;
 }
 
 export default IFrame;
