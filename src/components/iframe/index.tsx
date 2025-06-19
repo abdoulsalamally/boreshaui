@@ -91,13 +91,16 @@ function IFrameImplementation(props: React.ComponentPropsWithRef<'iframe'>) {
   }, [onLoad, onError, src]);
 
   return (
-    <iframe
-      {...props}
-      ref={iframeRef}
-      title={title}
-      sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
-      className="w-full h-full"
-    />
+    <div className="w-full h-full">
+      <iframe
+        {...props}
+        ref={iframeRef}
+        title={title}
+        sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals"
+        className="w-full h-full border-0"
+        allow="accelerometer; camera; encrypted-media; geolocation; gyroscope; microphone; midi"
+      />
+    </div>
   );
 }
 
