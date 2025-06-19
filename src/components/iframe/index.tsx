@@ -90,7 +90,15 @@ function IFrameImplementation(props: React.ComponentPropsWithRef<'iframe'>) {
     };
   }, [onLoad, onError, src]);
 
-  return <iframe {...props} sandbox="allow-scripts" ref={iframeRef} title={title} />;
+  return (
+    <iframe
+      {...props}
+      ref={iframeRef}
+      title={title}
+      sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+      className="w-full h-full"
+    />
+  );
 }
 
 export default IFrame;
