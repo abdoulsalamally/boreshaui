@@ -85,7 +85,7 @@ export default async function IFramePreviewPage(props: {
   `;
 
     return (
-    <div className="w-full h-screen" style={{ width: '100vw', height: '100vh', backgroundColor: 'black' }}>
+    <div className="w-full h-screen" style={{ width: '100vw', height: '100vh' }}>
       <iframe
         srcDoc={content}
         className="w-full h-full border-0"

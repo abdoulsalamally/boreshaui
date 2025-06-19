@@ -83,7 +83,7 @@ const appConfig = {
     },
   ],
   socialLinks: {
-    coderOneYoutube: 'https://youtube.com/salamcodes',
+    coderOneYoutube: 'https://www.youtube.com/@salamcodes',
     x: 'https://x.com/abdoulsalamally',
     githubProfile: 'https://github.com/abdoulsalamally',
     githubProject: 'https://github.com/abdoulsalamally',
