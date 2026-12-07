@@ -2,7 +2,6 @@
 
 import { RoastedDesigns } from '@prisma/client';
 import { ErrorBoundary } from 'react-error-boundary';
-import { ReactEsbuildRenderer } from '@/components/previewRenderer/reactEsbuildRenderer';
 import { ReactJsxParserRenderer } from '@/components/previewRenderer/reactJsxParserRenderer';
 import { HtmlRawRenderer } from '@/components/previewRenderer/htmlRawRenderer';
 
@@ -13,13 +12,11 @@ export function MainDesignNodeDynamic({
 }) {
   const { roastedDesign } = data;
 
+  // Do not execute AI-generated JavaScript in the application window.
+  // Use the JSX parser preview and fall back to sanitized HTML instead.
   return (
     <ErrorBoundary fallback={<HtmlRawRenderer roastedDesign={roastedDesign} />}>
-      <ErrorBoundary
-        fallback={<ReactJsxParserRenderer roastedDesign={roastedDesign} />}
-      >
-        <ReactEsbuildRenderer roastedDesign={roastedDesign} />
-      </ErrorBoundary>
+      <ReactJsxParserRenderer roastedDesign={roastedDesign} />
     </ErrorBoundary>
   );
 }
