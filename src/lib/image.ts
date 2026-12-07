@@ -1,20 +1,53 @@
-export const MAX_IMAGE_UPLOAD_SIZE = 5 * 1024 * 1024; // 5MB
-
 import sharp from 'sharp';
 
+export const MAX_IMAGE_UPLOAD_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_IMAGE_PIXELS = 40_000_000;
+const MAX_IMAGE_DIMENSION = 2_000;
+const SUPPORTED_IMAGE_FORMATS = new Set([
+  'jpeg',
+  'png',
+  'webp',
+  'gif',
+  'avif',
+]);
+
 export async function compressImage(file: File): Promise<File> {
-  const buffer = await file.arrayBuffer();
+  if (!file || file.size === 0 || file.size > MAX_IMAGE_UPLOAD_SIZE) {
+    throw new Error('Image must be non-empty and no larger than 5MB');
+  }
 
-  const metadata = await sharp(buffer).metadata();
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const image = sharp(buffer, {
+    limitInputPixels: MAX_IMAGE_PIXELS,
+    failOn: 'error',
+  });
+  const metadata = await image.metadata();
 
-  const compressedBuffer = await sharp(buffer)
-    .webp({ quality: 80 })
+  if (
+    !metadata.format ||
+    !SUPPORTED_IMAGE_FORMATS.has(metadata.format) ||
+    !metadata.width ||
+    !metadata.height ||
+    metadata.width * metadata.height > MAX_IMAGE_PIXELS
+  ) {
+    throw new Error('Unsupported or invalid image');
+  }
+
+  const compressedBuffer = await sharp(buffer, {
+    limitInputPixels: MAX_IMAGE_PIXELS,
+    failOn: 'error',
+  })
+    .rotate()
     .resize({
-      height: metadata?.height && metadata.height > 800 ? 800 : undefined,
+      width: MAX_IMAGE_DIMENSION,
+      height: MAX_IMAGE_DIMENSION,
+      fit: 'inside',
+      withoutEnlargement: true,
     })
+    .webp({ quality: 80 })
     .toBuffer();
 
-  return new File([compressedBuffer], file.name, { type: 'image/webp' });
+  return new File([compressedBuffer], 'design.webp', { type: 'image/webp' });
 }
 
 export async function getImageBase64(file: File): Promise<string> {
