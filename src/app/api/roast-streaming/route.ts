@@ -24,6 +24,8 @@ import { getStreamingHeaders } from '@/lib/headers';
 import { preprocessUiReact } from '@/lib/preprocessing/uiReact';
 import imageService from '@/services/imageService';
 
+const MAX_DESIGN_NAME_LENGTH = 100;
+
 async function processRoastedDesign(params: {
   name: string | null;
   image?: File;
@@ -50,9 +52,7 @@ async function processRoastedDesign(params: {
 
   const compressedImage = await compressImage(imageFile);
   const base64Image = await getImageBase64(compressedImage);
-
   const asyncStream = new AsyncStream<StreamableRoastedDesign>();
-
   const designName = name?.toString() || existingDesign?.name || '';
 
   getDesignImprovementsStreaming(designName, base64Image, asyncStream);
@@ -63,9 +63,7 @@ async function processRoastedDesign(params: {
   ): Promise<RoastedDesigns> => {
     if (
       !streamableRoastedDesign ||
-      !isValidAndNotEmptyString(
-        streamableRoastedDesign?.internalImprovedHtml,
-      ) ||
+      !isValidAndNotEmptyString(streamableRoastedDesign?.internalImprovedHtml) ||
       !isValidAndNotEmptyString(streamableRoastedDesign?.improvedHtml) ||
       !isValidAndNotEmptyString(streamableRoastedDesign?.improvements) ||
       !isValidAndNotEmptyString(streamableRoastedDesign?.whatsWrong) ||
@@ -77,33 +75,22 @@ async function processRoastedDesign(params: {
 
     let originalImageUrl: string | null = null;
 
-    if (isNewImage && existingDesign && existingDesign.originalImageUrl) {
+    if (isNewImage && existingDesign?.originalImageUrl) {
       const isImgSameAsPreviousImg = await imageService.isSameImage(
-        existingDesign?.originalImageUrl,
+        existingDesign.originalImageUrl,
         compressedImage,
       );
 
       if (isImgSameAsPreviousImg) {
         originalImageUrl = existingDesign.originalImageUrl;
       } else {
-        originalImageUrl = await imageService.uploadImage(
-          userId,
-          compressedImage,
-        );
-        //Delete previous image
+        originalImageUrl = await imageService.uploadImage(userId, compressedImage);
         await imageService.deleteImage(existingDesign.originalImageUrl);
       }
-    } else if (
-      !isNewImage &&
-      existingDesign &&
-      existingDesign.originalImageUrl
-    ) {
+    } else if (!isNewImage && existingDesign?.originalImageUrl) {
       originalImageUrl = existingDesign.originalImageUrl;
     } else {
-      originalImageUrl = await imageService.uploadImage(
-        userId,
-        compressedImage,
-      );
+      originalImageUrl = await imageService.uploadImage(userId, compressedImage);
     }
 
     if (!originalImageUrl) {
@@ -112,7 +99,6 @@ async function processRoastedDesign(params: {
 
     const data = {
       name: name?.toString() || existingDesign?.name || '',
-      userId,
       originalImageUrl,
       improvedHtml: preprocessUiHtml(streamableRoastedDesign.improvedHtml!),
       internalImprovedHtml: preprocessUiHtmlInternal(
@@ -123,28 +109,27 @@ async function processRoastedDesign(params: {
       improvements: streamableRoastedDesign.improvements!,
       whatsWrong: streamableRoastedDesign.whatsWrong!,
       uiHighlights: JSON.stringify({
-        improvements: streamableRoastedDesign?.dataElements?.map((element) => ({
+        improvements: streamableRoastedDesign.dataElements?.map((element) => ({
           improvement: element?.improvement,
           element: element?.element,
         })),
       }),
     };
 
-    //We are on update
     if (id) {
+      // Keep the original owner. Ownership is checked before starting the stream.
       return prisma.roastedDesigns.update({
-        where: { id },
+        where: { id, userId },
         data,
       });
     }
 
-    //We are on create
-    return prisma.roastedDesigns.create({ data });
+    return prisma.roastedDesigns.create({
+      data: { ...data, userId },
+    });
   };
 
   const handleError = (error: Error) => {
-    //TODO: Handle errors properly - Prob add logging
-    // eslint-disable-next-line no-console
     console.error('Error Roast Streaming:', error);
   };
 
@@ -166,15 +151,24 @@ export const POST = auth(async (request) => {
     const name = formData.get('name');
     const image = formData.get('image');
 
-    if (!name || !image || !(image instanceof File)) {
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      name.trim().length > MAX_DESIGN_NAME_LENGTH ||
+      !(image instanceof File)
+    ) {
       return NextResponse.json(
-        { error: 'Valid name and image are required' },
+        { error: 'A valid name (maximum 100 characters) and image are required' },
         { status: 400 },
       );
     }
 
+    if (image.size > MAX_IMAGE_UPLOAD_SIZE) {
+      return NextResponse.json({ error: 'Image size exceeds 5MB' }, { status: 400 });
+    }
+
     const roastedDesignStream = await processRoastedDesign({
-      name: name.toString(),
+      name: name.trim(),
       image,
       userId: auth.user.id,
     });
@@ -183,11 +177,10 @@ export const POST = auth(async (request) => {
       headers: getStreamingHeaders(),
     });
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error('Processing error:', error);
     return NextResponse.json(
-      { error: 'Failed to process upload' },
-      { status: 500 },
+      { error: 'Failed to process upload. Please check that the file is a supported image.' },
+      { status: 400 },
     );
   }
 });
@@ -205,48 +198,53 @@ export const PUT = auth(async (request) => {
     const image = formData.get('image');
     const id = formData.get('id');
 
-    // if (!id || !image || !(image instanceof File)) {
-    //   return NextResponse.json(
-    //     { error: 'Valid id and image are required' },
-    //     { status: 400 },
-    //   );
-    // }
+    if (typeof id !== 'string' || !id.trim()) {
+      return NextResponse.json({ error: 'Valid id is required' }, { status: 400 });
+    }
 
-    if (!id) {
+    if (
+      name !== null &&
+      (typeof name !== 'string' || name.trim().length > MAX_DESIGN_NAME_LENGTH)
+    ) {
       return NextResponse.json(
-        { error: 'Valid id is required' },
+        { error: 'Design name must be 100 characters or fewer' },
         { status: 400 },
       );
     }
 
-    const existingDesign = await prisma.roastedDesigns.findUnique({
-      where: { id: id.toString() },
+    if (image !== null && !(image instanceof File)) {
+      return NextResponse.json({ error: 'Invalid image file' }, { status: 400 });
+    }
+
+    if (image instanceof File && image.size > MAX_IMAGE_UPLOAD_SIZE) {
+      return NextResponse.json({ error: 'Image size exceeds 5MB' }, { status: 400 });
+    }
+
+    const existingDesign = await prisma.roastedDesigns.findFirst({
+      where: { id: id.trim(), userId: auth.user.id },
     });
 
     if (!existingDesign) {
-      return NextResponse.json(
-        { error: 'Roasted design with provided id not found' },
-        { status: 404 },
-      );
+      // Do not reveal whether another user's design ID exists.
+      return NextResponse.json({ error: 'Design not found' }, { status: 404 });
     }
 
     const roastedDesignStream = await processRoastedDesign({
-      name: name?.toString() || null,
-      image: image && image instanceof File ? image : undefined,
+      name: typeof name === 'string' && name.trim() ? name.trim() : null,
+      image: image instanceof File ? image : undefined,
       userId: auth.user.id,
       existingDesign,
-      id: id.toString(),
+      id: existingDesign.id,
     });
 
     return new Response(roastedDesignStream, {
       headers: getStreamingHeaders(),
     });
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error('Processing error:', error);
     return NextResponse.json(
-      { error: 'Failed to roast design, please try again!' },
-      { status: 500 },
+      { error: 'Failed to update design. Please check that the file is a supported image.' },
+      { status: 400 },
     );
   }
 });
