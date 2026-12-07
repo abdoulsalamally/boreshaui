@@ -22,7 +22,7 @@ BoreshaUI includes both a standard request flow and a streaming flow so generate
 - **AI redesign generation:** generates an updated interface in HTML and React using the original design and improvement instructions as context.
 - **Streaming generation:** streams analysis and generated-design updates to the workspace.
 - **Code inspection:** displays generated HTML and React source code.
-- **Live previews:** renders generated HTML and compiles generated React code in the browser using esbuild WebAssembly; Sandpack is also used for code presentation.
+- **Live previews:** renders sanitized generated HTML and uses a JSX parser for React previews. The active preview path does not execute the generated React JavaScript bundle in the application window; Sandpack is also used for code presentation.
 - **Improvement highlights:** generated elements can be tagged and associated with descriptions so the workspace can identify and highlight relevant parts of the preview.
 - **Design history:** stores processed designs and displays saved designs in the user's dashboard.
 - **Image storage:** stores uploaded design images in Cloudflare R2-compatible object storage.
@@ -234,10 +234,28 @@ The repository contains a Dockerfile, Fly.io configuration, and LiteFS-related d
 ## Current implementation notes
 
 - The active AI design-generation path uses the OpenRouter model configured in src/lib/ai.ts; the presence of other provider packages does not mean model selection is exposed as a working user setting.
-- Stripe checkout and webhook handlers are present. Subscription-related access enforcement should be reviewed before relying on paid plans as an authorization boundary; the playground page currently has its subscription redirect logic commented out.
+- Playground pages require an authenticated session. Saved-design pages and streaming updates check that the signed-in user owns the requested design.
+- Uploaded images are checked using their decoded image format and dimensions, limited to 5 MB and 40 megapixels, and resized before processing.
+- React previews use the JSX parser rather than executing the generated React JavaScript bundle in the application window. This is a safer, more limited preview path; generated React that relies on custom JavaScript logic may not render exactly as intended. Generated HTML is sanitized with DOMPurify before insertion.
+- Stripe checkout and webhook handlers are present, but subscription lifecycle handling, webhook idempotency, and server-side plan/credit enforcement still need work. Do not rely on paid plans as an authorization boundary or enable paid production billing until those controls have been completed and tested.
 - The included Playwright example tests the Playwright documentation website, not BoreshaUI application flows. Jest and Playwright are configured, but this README does not claim that a complete application test suite exists.
-- Generated HTML and React are processed and rendered by the application. Treat generated code as untrusted input and review preview/rendering isolation and sanitization behavior before exposing the service to untrusted users at production scale.
+- The repository's Docker/Fly/LiteFS deployment configuration still needs to be reconciled with the PostgreSQL Prisma schema before using those deployment files.
+- Rate limiting, abuse monitoring, comprehensive automated tests, and a formal security review remain outstanding.
 - This README describes the implementation visible in the repository; it does not imply that external OAuth, AI, storage, database, or Stripe services have been configured or tested.
+
+## Public release and production status
+
+BoreshaUI is published as an evolving software project. The repository can be explored, reviewed, and run by developers who configure the required services, but it has **not** undergone a formal security audit or complete production-readiness validation.
+
+Before operating a public multi-user production service, complete and test at least the following:
+
+- Add distributed rate limiting and usage controls to AI and upload endpoints.
+- Complete Stripe webhook idempotency and subscription lifecycle handling, then enforce entitlements and credits on the server.
+- Reconcile and test the production database and deployment configuration.
+- Add automated tests for authentication, design ownership, uploads, AI failure handling, and billing.
+- Configure monitoring, backups, retention, privacy disclosures, and an account/data deletion process.
+
+Do not use real customer data or treat the current billing implementation as a production payment entitlement system until the outstanding work above is completed.
 
 ## Contributing
 
